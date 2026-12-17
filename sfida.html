@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WordZoom – Sfida</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="description" content="Hai ricevuto una sfida a WordZoom / You've been challenged to WordZoom">
+<style>
+  :root { --bg:#f6f3ec; --card:#fffdf8; --ink:#18204a; --soft:#5a6086; --accent:#f39a1e; --green:#2fbf68; --line:#e4dccb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10142e; --card:#181e42; --ink:#f3efe4; --soft:#a9b0d6; --accent:#ffb340; --green:#3ccf76; --line:#2b3366; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:32px 16px 48px; text-align:center; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px 20px; }
+  .icon { width:96px; height:96px; border-radius:22px; display:block; margin:0 auto 14px; }
+  h1 { font-size:24px; margin:0 0 6px; }
+  p { margin:8px 0; }
+  .soft { color:var(--soft); font-size:15px; }
+  .code { display:inline-block; font:700 22px/1 ui-monospace,Consolas,monospace; letter-spacing:1px; padding:12px 16px; border:2px dashed var(--line); border-radius:12px; margin:12px 0 4px; user-select:all; }
+  .btn { display:block; width:100%; padding:15px 16px; margin:12px 0 0; border:0; border-radius:14px; font:700 17px/1.2 inherit; font-family:inherit; text-decoration:none; cursor:pointer; color:#fff; background:var(--green); }
+  .btn.alt { background:var(--accent); }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  ol { text-align:left; padding-left:22px; margin:16px 0 0; }
+  footer { color:var(--soft); font-size:13px; margin-top:22px; }
+  footer a { color:inherit; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img class="icon" src="img/wordzoom-icona.png" alt="WordZoom">
+    <div id="ok" hidden>
+      <h1 data-it="Hai ricevuto una sfida!" data-en="You've been challenged!"></h1>
+      <p class="soft" data-it="Un amico ti sfida a WordZoom: stesse parole, 2 minuti. Chi fa più punti vince." data-en="A friend challenges you to WordZoom: same words, 2 minutes. Highest score wins."></p>
+      <div class="code" id="code"></div>
+      <a class="btn" id="open" href="#" data-it="Apri la sfida in WordZoom" data-en="Open the challenge in WordZoom"></a>
+      <a class="btn alt" id="store" href="https://play.google.com/store/apps/details?id=com.wordzoomgame.app" data-it="Scarica WordZoom" data-en="Get WordZoom"></a>
+      <button class="btn ghost" id="copy" type="button" data-it="Copia il codice" data-en="Copy the code"></button>
+      <ol class="soft">
+        <li data-it="Se il gioco non si apre, installalo e torna su questa pagina." data-en="If the game doesn't open, install it and come back to this page."></li>
+        <li data-it="Oppure copia il codice, apri WordZoom, tocca SFIDA UN AMICO e poi INCOLLA." data-en="Or copy the code, open WordZoom, tap CHALLENGE A FRIEND and then PASTE."></li>
+      </ol>
+    </div>
+    <div id="bad" hidden>
+      <h1 data-it="Link della sfida non valido" data-en="Invalid challenge link"></h1>
+      <p class="soft" data-it="Chiedi al tuo amico di mandarti di nuovo il messaggio della sfida." data-en="Ask your friend to send you the challenge message again."></p>
+      <a class="btn alt" href="https://play.google.com/store/apps/details?id=com.wordzoomgame.app" data-it="Scarica WordZoom" data-en="Get WordZoom"></a>
+    </div>
+  </div>
+  <footer><a href="./">2206 Games Studio</a> · <a href="privacy.html" data-it="Privacy" data-en="Privacy"></a></footer>
+</main>
+<script>
+(function () {
+  var en = !/^it\b/i.test(navigator.language || "");
+  document.documentElement.lang = en ? "en" : "it";
+  document.querySelectorAll("[data-it]").forEach(function (e) { e.textContent = e.getAttribute(en ? "data-en" : "data-it"); });
+
+  // il codice arriva nel link (?c=WZ-XXXX-XXXX-XXXX); si controlla solo la forma, la verifica vera la fa il gioco
+  var raw = (new URLSearchParams(location.search).get("c") || "").toUpperCase().replace(/\s/g, "");
+  var ok = /^WZ-?[0-9A-Z]{4}-?[0-9A-Z]{4}-?[0-9A-Z]{4}$/.test(raw);
+  document.getElementById(ok ? "ok" : "bad").hidden = false;
+  if (!ok) return;
+  var code = raw.replace(/^WZ-?(\w{4})-?(\w{4})-?(\w{4})$/, "WZ-$1-$2-$3");
+  document.getElementById("code").textContent = code;
+  document.title = "WordZoom – " + (en ? "Challenge " : "Sfida ") + code;
+
+  var store = "https://play.google.com/store/apps/details?id=com.wordzoomgame.app";
+  var open = document.getElementById("open");
+  if (/android/i.test(navigator.userAgent)) {
+    // apre il gioco; se non è installato Chrome va al Play Store
+    open.href = "intent://sfida?c=" + encodeURIComponent(code) + "#Intent;scheme=wordzoom;package=com.wordzoomgame.app;S.browser_fallback_url=" + encodeURIComponent(store) + ";end";
+  } else {
+    open.hidden = true; // per ora il gioco è solo su Android
+  }
+
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    var done = function () { copy.textContent = en ? "Code copied!" : "Codice copiato!"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () {}); else done();
+  });
+})();
+</script>
+</body>
+</html>
